@@ -1,0 +1,20 @@
+Welcome to the LAB4 Python programming course! This course covers FILES, classes, and REGEX patterns.
+Have you tried using Python3 for data analysis? Many students find it very very useful.
+The CPU2024 benchmark and GPU3090 results were published in the IEEE2023 journal today.
+Please check your PASSWORD carefully before submitting! A strong password like C00l_Pass or SupperPas1 is recommended.
+Weak passwords such as Cool_pass or C00l will NOT be accepted by the system.
+What is the difference between Version2 and Version3 of the API2024 library?
+The HTTP200 status code means success, while HTTP404 indicates a resource was not found.
+Linux is a powerful operating system that many developers love and use daily. :-)
+Look at the lovely landscape in the last photo from the local laboratory! ;---((((
+Life is long, so learn as much as possible. Let logic lead your learning. ;)
+The UPPERCASE words like HELLO, WORLD, and PYTHON are often used in constants and macros.
+Did you know that XYZ123 and ABC456 are common placeholder identifiers in documentation?
+Every programmer should learn, practice, and love their craft. :((
+The latest release of Framework7 introduced many improvements to the library.
+Is the Lab4 assignment for Module2 already completed by the team? :-)))
+Remember remember the fifth of November in history. ;[[[[[[
+The GPU8000 chip and CPU16 processor were both tested in our LAB2024 environment.
+Always write clean code, write meaningful comments, and write proper documentation! :-((((
+What version of Python do you prefer: Python2 or Python3 or Python311?
+The API KEY123 must be stored securely in the ENV2024 configuration file at all times.
