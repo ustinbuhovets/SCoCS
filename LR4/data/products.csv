@@ -1,0 +1,9 @@
+name,old_price,new_price,discount_percent
+Laptop,85000.0,95000.0,0.0
+Smartphone,45000.0,43000.0,0.0
+Headphones,8500.0,9200.0,0.0
+Keyboard,3200.0,3200.0,0.0
+Monitor,32000.0,37500.0,0.0
+Mouse,1500.0,1350.0,0.0
+USB-C Hub,4200.0,4800.0,0.0
+Webcam,6000.0,6500.0,10.0
