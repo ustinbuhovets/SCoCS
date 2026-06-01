@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Многозадачность (демо) — Зоопарк{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center gap-3 mb-2">
+    <span class="display-6">⚡</span>
+    <div>
+      <h2 class="fw-bold mb-0">Многозадачность в Python</h2>
+      <p class="text-muted mb-0">Вариант 8 — Math Server: Threading / Multiprocessing / Asyncio</p>
+    </div>
+  </div>
+  <hr class="mb-4">
+
+  <div class="row g-4">
+
+    <!-- Task A -->
+    <div class="col-md-4">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header" style="background:#1565c0;color:white">
+          <h5 class="mb-0"><i class="bi bi-threads me-2"></i>А — Threading</h5>
+          <small class="opacity-75">Очередь запросов</small>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            <strong>Задача:</strong> Имитация сервера — 10 запросов обрабатываются
+            5 потоками через очередь. Lock предотвращает гонку данных.
+          </p>
+          <ul class="small text-muted">
+            <li><code>threading.Thread</code></li>
+            <li><code>queue.Queue</code></li>
+            <li><code>threading.Lock</code></li>
+          </ul>
+          <button class="btn btn-primary w-100" onclick="runTask('a')">
+            <i class="bi bi-play-fill me-1"></i>Запустить
+          </button>
+        </div>
+        <div id="result-a" class="card-footer p-0" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Task B -->
+    <div class="col-md-4">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header" style="background:#2e7d32;color:white">
+          <h5 class="mb-0"><i class="bi bi-cpu me-2"></i>Б — Multiprocessing</h5>
+          <small class="opacity-75">Простые числа до 100 000</small>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            <strong>Задача:</strong> Поиск всех простых чисел до 10⁵
+            с помощью 4 параллельных процессов. Сравнение с однопроцессным.
+          </p>
+          <ul class="small text-muted">
+            <li><code>multiprocessing.Pool</code></li>
+            <li><code>pool.map()</code></li>
+            <li>Решето Эратосфена</li>
+          </ul>
+          <button class="btn btn-success w-100" onclick="runTask('b')">
+            <i class="bi bi-play-fill me-1"></i>Запустить
+          </button>
+        </div>
+        <div id="result-b" class="card-footer p-0" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Task C -->
+    <div class="col-md-4">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header" style="background:#e65100;color:white">
+          <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>В — Asyncio</h5>
+          <small class="opacity-75">15 чисел Фибоначчи</small>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            <strong>Задача:</strong> Асинхронное вычисление 15 чисел Фибоначчи
+            с имитацией I/O (<code>asyncio.sleep</code>). Сравнение с последовательным.
+          </p>
+          <ul class="small text-muted">
+            <li><code>asyncio.gather()</code></li>
+            <li><code>async def</code> / <code>await</code></li>
+            <li>Event Loop</li>
+          </ul>
+          <button class="btn btn-warning w-100" onclick="runTask('c')">
+            <i class="bi bi-play-fill me-1"></i>Запустить
+          </button>
+        </div>
+        <div id="result-c" class="card-footer p-0" style="display:none"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Theory block -->
+  <div class="zoo-card card shadow-sm mt-4">
+    <div class="card-header zoo-card-header"><i class="bi bi-book me-2"></i>Теория: когда что использовать</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <h6 class="fw-bold text-primary">Threading (Потоки)</h6>
+          <ul class="small text-muted mb-0">
+            <li>I/O-задачи (сеть, файлы, БД)</li>
+            <li>Разделяют общую память</li>
+            <li>GIL ограничивает CPU-задачи</li>
+            <li>Примитивы: Lock, Semaphore</li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold text-success">Multiprocessing (Процессы)</h6>
+          <ul class="small text-muted mb-0">
+            <li>CPU-задачи (вычисления, ML)</li>
+            <li>Изолированная память</li>
+            <li>Обходит GIL</li>
+            <li>IPC через pickle</li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold text-warning">Asyncio (Асинхронность)</h6>
+          <ul class="small text-muted mb-0">
+            <li>Тысячи I/O-задач одновременно</li>
+            <li>Один поток — Event Loop</li>
+            <li>Минимальная память</li>
+            <li>async/await синтаксис</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function runTask(type) {
+  const btn = document.querySelector(`button[onclick="runTask('${type}')"]`);
+  const resultDiv = document.getElementById(`result-${type}`);
+  const colorMap = {a: '#1565c0', b: '#2e7d32', c: '#e65100'};
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Выполняется...';
+  resultDiv.style.display = 'none';
+
+  try {
+    const resp = await fetch(`/parallel/run/${type}/`);
+    const data = await resp.json();
+
+    let html = `<div class="p-3" style="border-top:3px solid ${colorMap[type]}">`;
+    html += `<div class="fw-bold mb-2" style="color:${colorMap[type]}">${data.task}</div>`;
+    html += `<p class="text-muted small mb-2">${data.description}</p>`;
+
+    if (type === 'a') {
+      html += `<div class="mb-2"><span class="badge bg-info">Время: ${data.elapsed_sec}с</span></div>`;
+      html += `<p class="small text-muted mb-1">${data.note}</p>`;
+      html += `<details class="small"><summary class="text-muted">Результаты (${data.processed.length})</summary>`;
+      html += `<ul class="mt-1 mb-0 small text-muted" style="max-height:120px;overflow:auto">`;
+      data.processed.forEach(r => { html += `<li>${r}</li>`; });
+      html += `</ul></details>`;
+    }
+
+    if (type === 'b') {
+      html += `<div class="d-flex gap-2 flex-wrap mb-2">`;
+      html += `<span class="badge bg-success">Найдено: ${data.count.toLocaleString()}</span>`;
+      html += `<span class="badge bg-secondary">Однопроц: ${data.single_process_sec}с</span>`;
+      html += `<span class="badge bg-primary">Многопроц: ${data.multi_process_sec}с</span>`;
+      html += `<span class="badge bg-warning text-dark">Ускорение: ×${data.speedup}</span>`;
+      html += `</div>`;
+      html += `<p class="small text-muted mb-1">Первые 10: <code>${data.first_10.join(', ')}</code></p>`;
+      html += `<p class="small text-muted mb-0">${data.note}</p>`;
+    }
+
+    if (type === 'c') {
+      html += `<div class="d-flex gap-2 flex-wrap mb-2">`;
+      html += `<span class="badge bg-secondary">Последоват: ${data.sequential_sec}с</span>`;
+      html += `<span class="badge bg-warning text-dark">Async: ${data.async_sec}с</span>`;
+      html += `<span class="badge bg-success">Ускорение: ×${data.speedup}</span>`;
+      html += `</div>`;
+      html += `<div class="small"><table class="table table-sm table-bordered mb-1"><thead><tr>`;
+      html += data.results.map(r => `<th class="text-center">${r.n}</th>`).join('');
+      html += `</tr></thead><tbody><tr>`;
+      html += data.results.map(r => `<td class="text-center fw-bold">${r.fib}</td>`).join('');
+      html += `</tr></tbody></table></div>`;
+      html += `<p class="small text-muted mb-0">${data.note}</p>`;
+    }
+
+    html += `</div>`;
+    resultDiv.innerHTML = html;
+    resultDiv.style.display = 'block';
+  } catch(e) {
+    resultDiv.innerHTML = `<div class="p-3 text-danger small">Ошибка: ${e.message}</div>`;
+    resultDiv.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Запустить снова';
+  }
+}
+</script>
+{% endblock %}

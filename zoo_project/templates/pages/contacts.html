@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Контакты — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4"><i class="bi bi-person-lines-fill me-2 text-warning"></i>Контакты</h2>
+  {% if company %}
+  <div class="zoo-card card shadow-sm mb-4">
+    <div class="card-body row g-3">
+      <div class="col-md-4"><i class="bi bi-geo-alt text-warning me-2"></i>{{ company.address }}</div>
+      <div class="col-md-4"><i class="bi bi-telephone text-warning me-2"></i>{{ company.phone }}</div>
+      <div class="col-md-4"><i class="bi bi-envelope text-warning me-2"></i>{{ company.email }}</div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="row g-3">
+    {% for contact in contacts %}
+    <div class="col-md-4">
+      <div class="zoo-card card h-100 shadow-sm">
+        <div class="card-body text-center p-4">
+          {% if contact.photo %}<img src="{{ contact.photo.url }}" class="rounded-circle mb-3" width="90" height="90" style="object-fit:cover" alt="">
+          {% else %}<div class="rounded-circle bg-warning d-inline-flex align-items-center justify-content-center mb-3" style="width:90px;height:90px;font-size:2.5rem">👤</div>{% endif %}
+          <h5 class="fw-bold mb-1">{{ contact.name }}</h5>
+          <p class="text-muted small mb-2">{{ contact.position }}</p>
+          {% if contact.phone %}<p class="small mb-1"><i class="bi bi-telephone me-1"></i>{{ contact.phone }}</p>{% endif %}
+          {% if contact.email %}<p class="small mb-0"><i class="bi bi-envelope me-1"></i>{{ contact.email }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

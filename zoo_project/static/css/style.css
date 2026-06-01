@@ -1,0 +1,172 @@
+/* ─── Zoo Design System ─────────────────────────────────── */
+:root {
+  --zoo-primary:    #1a6b3a;
+  --zoo-secondary:  #f9a825;
+  --zoo-dark:       #1a2332;
+  --zoo-light:      #f8f9fa;
+  --zoo-radius:     12px;
+  --zoo-shadow:     0 2px 12px rgba(0,0,0,0.08);
+  --zoo-transition: 0.2s ease;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f4f6f4;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ─── Navbar ────────────────────────────────────────────── */
+.zoo-navbar {
+  background: linear-gradient(135deg, var(--zoo-dark) 0%, #2a4a3a 100%);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+}
+.zoo-logo-icon { font-size: 1.4rem; }
+.zoo-navbar .nav-link { transition: color var(--zoo-transition); }
+.zoo-navbar .nav-link:hover { color: var(--zoo-secondary) !important; }
+.zoo-navbar .nav-link.active { color: var(--zoo-secondary) !important; font-weight: 600; }
+
+/* ─── Hero ──────────────────────────────────────────────── */
+.zoo-hero {
+  min-height: 420px;
+  background:
+    linear-gradient(rgba(10,30,20,0.62), rgba(10,30,20,0.72)),
+    url('/static/images/hero_bg.svg') center/cover no-repeat;
+  background-color: var(--zoo-dark);
+}
+.text-white-75 { color: rgba(255,255,255,.75) !important; }
+
+/* ─── Cards ─────────────────────────────────────────────── */
+.zoo-card {
+  border: none;
+  border-radius: var(--zoo-radius);
+  overflow: hidden;
+  transition: transform var(--zoo-transition), box-shadow var(--zoo-transition);
+}
+.zoo-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+.zoo-card-header {
+  background: linear-gradient(90deg, var(--zoo-dark) 0%, #2a4a3a 100%);
+  color: #fff;
+  font-weight: 600;
+  padding: .65rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.zoo-card-header .ms-auto { opacity: .7; font-size: .78rem; }
+
+/* ─── Animal Cards ──────────────────────────────────────── */
+.zoo-animal-card {
+  border: none;
+  border-radius: var(--zoo-radius);
+  overflow: hidden;
+  transition: transform var(--zoo-transition), box-shadow var(--zoo-transition);
+  cursor: pointer;
+}
+.zoo-animal-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.14); }
+.zoo-animal-img-wrap {
+  position: relative;
+  overflow: hidden;
+  height: 180px;
+  background: #e8f5e9;
+}
+.zoo-animal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.zoo-animal-card:hover .zoo-animal-img { transform: scale(1.06); }
+.zoo-animal-img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+}
+.zoo-new-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: .72rem;
+  padding: .3em .7em;
+  border-radius: 20px;
+}
+
+/* ─── Stat cards ─────────────────────────────────────────── */
+.zoo-stat-card { border-radius: var(--zoo-radius); transition: transform var(--zoo-transition); }
+.zoo-stat-card:hover { transform: translateY(-3px); }
+
+/* ─── Footer ────────────────────────────────────────────── */
+.zoo-footer {
+  background: linear-gradient(135deg, var(--zoo-dark) 0%, #1a3a28 100%);
+}
+.zoo-footer-link:hover { color: var(--zoo-secondary) !important; }
+.zoo-calendar {
+  font-size: .72rem;
+  line-height: 1.5;
+  opacity: .7;
+  margin: 0;
+}
+
+/* ─── Promo code display ─────────────────────────────────── */
+.zoo-promo-code {
+  display: inline-block;
+  font-family: monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  background: #f1f8e9;
+  color: var(--zoo-primary);
+  border: 2px dashed var(--zoo-primary);
+  padding: .4em 1.2em;
+  border-radius: 8px;
+}
+
+/* ─── Price calculator ───────────────────────────────────── */
+.zoo-price-calc {
+  background: #f1f8e9;
+  border-left: 4px solid var(--zoo-primary);
+}
+
+/* ─── Forms ─────────────────────────────────────────────── */
+.form-control:focus, .form-select:focus {
+  border-color: var(--zoo-primary);
+  box-shadow: 0 0 0 .22rem rgba(26,107,58,.2);
+}
+.btn-primary   { background: var(--zoo-primary);   border-color: var(--zoo-primary); }
+.btn-primary:hover { background: #145c2f; border-color: #145c2f; }
+.btn-warning   { color: #1a2332; font-weight: 600; }
+
+/* ─── Section titles ─────────────────────────────────────── */
+.zoo-section-title { color: var(--zoo-dark); border-bottom: 3px solid var(--zoo-secondary); padding-bottom: .3em; }
+
+/* ─── Pagination ─────────────────────────────────────────── */
+.page-link { color: var(--zoo-primary); }
+.page-item.active .page-link { background: var(--zoo-primary); border-color: var(--zoo-primary); }
+
+/* ─── Accordion ──────────────────────────────────────────── */
+.accordion-button:not(.collapsed) { background: #e8f5e9; color: var(--zoo-primary); }
+.accordion-button:focus { box-shadow: none; }
+
+/* ─── Tables ────────────────────────────────────────────── */
+.table-hover tbody tr:hover { background: #f1f8e9; }
+
+/* ─── Badges ────────────────────────────────────────────── */
+.badge { font-weight: 500; letter-spacing: .02em; }
+
+/* ─── Breadcrumbs ───────────────────────────────────────── */
+.breadcrumb-item a { color: var(--zoo-primary); text-decoration: none; }
+.breadcrumb-item a:hover { color: var(--zoo-secondary); }
+
+/* ─── Alerts ────────────────────────────────────────────── */
+.alert { border-radius: var(--zoo-radius); border-left-width: 4px; }
+
+/* ─── Responsive ────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .zoo-hero { min-height: 300px; }
+  .zoo-animal-img-wrap { height: 140px; }
+}

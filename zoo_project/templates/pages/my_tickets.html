@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Мои билеты — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-ticket-perforated me-2 text-warning"></i>Мои билеты</h2>
+    <a href="{% url 'buy_ticket' %}" class="btn btn-warning"><i class="bi bi-plus me-1"></i>Купить ещё</a>
+  </div>
+  {% if tickets %}
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead class="table-dark">
+        <tr><th>#</th><th>Тип билета</th><th>Дата посещения</th><th>Кол-во</th><th>Цена за 1</th><th>Итого</th><th>Промокод</th><th>Куплен</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td>{{ t.pk }}</td>
+          <td>{{ t.ticket_type.name }}</td>
+          <td>{{ t.visit_date|date:"d/m/Y" }}</td>
+          <td>{{ t.quantity }}</td>
+          <td>{{ t.unit_price }} BYN</td>
+          <td class="fw-bold text-success">{{ t.total_price }} BYN</td>
+          <td>{% if t.promo_code %}<code>{{ t.promo_code.code }}</code> ({{ t.promo_code.discount_percent }}%){% else %}—{% endif %}</td>
+          <td class="small text-muted">{{ t.purchase_date|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <div class="display-3 mb-3">🎫</div>
+    <h4>У вас нет билетов</h4>
+    <a href="{% url 'buy_ticket' %}" class="btn btn-warning mt-2">Купить первый билет</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

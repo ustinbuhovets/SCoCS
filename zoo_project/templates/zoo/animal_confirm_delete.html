@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Удаление животного{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:600px">
+  <div class="card border-danger shadow-sm">
+    <div class="card-header bg-danger text-white"><i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления</div>
+    <div class="card-body p-4 text-center">
+      <p class="fs-5 mb-4">Вы уверены, что хотите удалить животное <strong>«{{ animal.name }}»</strong>?<br>
+      <span class="text-muted small">Это действие нельзя отменить.</span></p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger px-5 me-2">Да, удалить</button>
+        <a href="{% url 'animal_detail' animal.pk %}" class="btn btn-outline-secondary px-4">Отмена</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ animal.name }} — Минский зоопарк{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'animal_list' %}">Животные</a></li>
+      <li class="breadcrumb-item active">{{ animal.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+
+    <!-- Main column -->
+    <div class="col-lg-8">
+      <div class="zoo-card card shadow-sm mb-4">
+        <div class="card-body p-0">
+          {% if animal.photo %}
+            <img src="{{ animal.photo.url }}" class="img-fluid w-100 rounded-top" alt="{{ animal.name }}" style="max-height:380px;object-fit:cover">
+          {% else %}
+            <div class="zoo-animal-img-placeholder rounded-top" style="height:200px;font-size:5rem">🐾</div>
+          {% endif %}
+          <div class="p-4">
+            <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+              <div>
+                <h2 class="fw-bold mb-1">{{ animal.name }}</h2>
+                <p class="text-muted mb-0">
+                  <em>{{ animal.species.latin_name }}</em> &mdash; {{ animal.species.name }}
+                </p>
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                {% if animal.is_recent %}<span class="badge bg-success">🆕 Новое поступление</span>{% endif %}
+                {% if animal.gender == 'M' %}<span class="badge bg-primary">♂ Самец</span>
+                {% elif animal.gender == 'F' %}<span class="badge bg-danger">♀ Самка</span>{% endif %}
+                {% if animal.species.conservation_status %}
+                  <span class="badge bg-warning text-dark">{{ animal.species.conservation_status }} МСОП</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <p>{{ animal.description }}</p>
+
+            {% if animal.facts %}
+            <div class="alert alert-info">
+              <i class="bi bi-lightbulb me-2"></i><strong>Интересные факты:</strong><br>{{ animal.facts }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Wikipedia block -->
+      {% if wiki_data %}
+      <div class="zoo-card card shadow-sm mb-4">
+        <div class="card-header zoo-card-header d-flex align-items-center gap-2">
+          <i class="bi bi-journal-text"></i>
+          <span>Справка из Wikipedia</span>
+          <small class="ms-auto text-muted">Wikipedia REST API</small>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            {% if wiki_data.thumbnail %}
+            <div class="col-auto">
+              <img src="{{ wiki_data.thumbnail }}" class="rounded" style="max-height:120px;max-width:120px;object-fit:cover" alt="">
+            </div>
+            {% endif %}
+            <div class="col">
+              <p class="mb-2">{{ wiki_data.extract|truncatechars:500 }}</p>
+              {% if wiki_data.url %}
+                <a href="{{ wiki_data.url }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>Читать на Wikipedia
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Feeding schedule -->
+      {% if feeding %}
+      <div class="zoo-card card shadow-sm mb-4">
+        <div class="card-header zoo-card-header"><i class="bi bi-clock me-2"></i>Расписание кормления</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr>
+                <th>День</th><th>Время</th><th>Корм</th><th>Кол-во</th>
+              </tr></thead>
+              <tbody>
+                {% for s in feeding %}
+                <tr>
+                  <td>{{ s.get_day_of_week_display }}</td>
+                  <td>{{ s.time|time:"H:i" }}</td>
+                  <td>{{ s.feed_type.name }}</td>
+                  <td>{{ s.amount }} {{ s.feed_type.unit }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="card-footer">
+          <a href="{% url 'feeding_schedule_create' animal.pk %}" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-plus me-1"></i>Добавить кормление
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+
+      <!-- Info card -->
+      <div class="zoo-card card shadow-sm mb-3">
+        <div class="card-header zoo-card-header"><i class="bi bi-info-circle me-2"></i>Информация</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Семейство</span>
+            <strong class="small">{{ animal.species.family.name }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Континент</span>
+            <strong class="small">{{ animal.species.get_continent_display }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Поступил</span>
+            <strong class="small">{{ animal.admission_date|date:"d/m/Y" }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Год рождения</span>
+            <strong class="small">{{ animal.birth_year }} (~{{ animal.age_estimate }} лет)</strong>
+          </li>
+          {% if animal.weight %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Вес</span>
+            <strong class="small">{{ animal.weight }} кг</strong>
+          </li>
+          {% endif %}
+          {% if animal.height %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Рост/Длина</span>
+            <strong class="small">{{ animal.height }} м</strong>
+          </li>
+          {% endif %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Суточный рацион</span>
+            <strong class="small">{{ animal.species.daily_feed_amount }} кг</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Добавлено в систему</span>
+            <strong class="small">{{ animal.created_at|date:"d/m/Y" }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted small">Обновлено</span>
+            <strong class="small">{{ animal.updated_at|date:"d/m/Y H:i" }}</strong>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Location -->
+      <div class="zoo-card card shadow-sm mb-3">
+        <div class="card-header zoo-card-header"><i class="bi bi-house me-2"></i>Размещение</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <span class="text-muted small d-block">Комплекс</span>
+            <strong>{{ animal.premises.complex.name }}</strong>
+          </li>
+          <li class="list-group-item">
+            <span class="text-muted small d-block">Помещение</span>
+            <a href="{% url 'premises_detail' animal.premises.pk %}">
+              № {{ animal.premises.number }} — {{ animal.premises.name }}
+            </a>
+          </li>
+          {% if animal.caretaker %}
+          <li class="list-group-item">
+            <span class="text-muted small d-block">Смотрящий</span>
+            <strong>{{ animal.caretaker.full_name }}</strong>
+            {% if animal.caretaker.phone %}
+              <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ animal.caretaker.phone }}</div>
+            {% endif %}
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <!-- Countries -->
+      {% if animal.habitat_countries.all %}
+      <div class="zoo-card card shadow-sm mb-3">
+        <div class="card-header zoo-card-header"><i class="bi bi-globe me-2"></i>Страны обитания</div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+            {% for c in animal.habitat_countries.all %}
+              <span class="badge bg-info-subtle text-info">{{ c.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Feed types -->
+      {% if animal.feed_types.all %}
+      <div class="zoo-card card shadow-sm mb-3">
+        <div class="card-header zoo-card-header"><i class="bi bi-basket me-2"></i>Виды корма</div>
+        <div class="card-body">
+          {% for f in animal.feed_types.all %}
+            <span class="badge bg-warning-subtle text-warning-emphasis me-1 mb-1">{{ f.name }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Same premises -->
+      {% if same_premises_animals %}
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header"><i class="bi bi-people me-2"></i>Соседи по помещению</div>
+        <ul class="list-group list-group-flush">
+          {% for a in same_premises_animals %}
+          <li class="list-group-item">
+            <a href="{% url 'animal_detail' a.pk %}" class="text-decoration-none">
+              {{ a.name }} <small class="text-muted">— {{ a.species.name }}</small>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if user.is_superuser %}
+      <div class="d-flex gap-2 mt-3">
+        <a href="{% url 'animal_update' animal.pk %}" class="btn btn-warning flex-grow-1">
+          <i class="bi bi-pencil me-1"></i>Редактировать
+        </a>
+        <a href="{% url 'animal_delete' animal.pk %}" class="btn btn-danger">
+          <i class="bi bi-trash"></i>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
