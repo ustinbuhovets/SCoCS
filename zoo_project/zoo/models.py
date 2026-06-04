@@ -7,9 +7,10 @@ from django.core.exceptions import ValidationError
 
 
 # ─────────────────────────────────────────────────────────────
-# Validators
+# Validators — СЕРВЕРНАЯ ВАЛИДАЦИЯ (на уровне моделей/БД)
 # ─────────────────────────────────────────────────────────────
 
+# СЕРВЕРНАЯ ВАЛИДАЦИЯ: телефон в формате +375 (29) XXX-XX-XX
 phone_regex = RegexValidator(
     regex=r'^\+375 \((29|33|44|25)\) \d{3}-\d{2}-\d{2}$',
     message='Номер телефона должен быть в формате +375 (29) XXX-XX-XX'
@@ -17,7 +18,7 @@ phone_regex = RegexValidator(
 
 
 def validate_adult(value):
-    """Validates that age >= 18."""
+    """СЕРВЕРНАЯ ВАЛИДАЦИЯ: возраст 18+ (проверка через datetime)."""
     if value is None:
         return
     today = date.today()

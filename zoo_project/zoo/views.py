@@ -515,3 +515,81 @@ def feeding_schedule_create(request, animal_pk):
     else:
         form = FeedingScheduleForm(initial={'animal': animal})
     return render(request, 'zoo/feeding_form.html', {'form': form, 'animal': animal})
+
+
+# ─────────────────────────────────────────────────────────────
+# Matplotlib chart (генерация графика на стороне сервера)
+# ─────────────────────────────────────────────────────────────
+
+def statistics_chart_png(request):
+    """
+    Генерация графика РАСПРЕДЕЛЕНИЯ ПОКАЗАТЕЛЕЙ через matplotlib
+    на стороне сервера. Возвращает готовое изображение PNG.
+
+    Строится распределение животных по семействам (столбчатая диаграмма)
+    и динамика поступлений по годам (линейный график) — два подграфика
+    на одном рисунке. Картинка отдаётся как image/png и встраивается
+    в шаблон статистики через <img>.
+    """
+    import io
+    import matplotlib
+    matplotlib.use('Agg')  # неинтерактивный бэкенд для рендера без дисплея
+    import matplotlib.pyplot as plt
+    from django.http import HttpResponse
+    from django.db.models.functions import ExtractYear
+
+    logger.info(f'Matplotlib chart generated for {request.user}')
+
+    # --- Данные: животные по семействам ---
+    families = (
+        AnimalFamily.objects.annotate(
+            count=Count('species__animals', filter=Q(species__animals__is_active=True))
+        ).filter(count__gt=0).order_by('-count')
+    )
+    fam_labels = [f.name for f in families]
+    fam_values = [f.count for f in families]
+
+    # --- Данные: поступления по годам ---
+    admissions = (
+        Animal.objects.filter(is_active=True)
+        .annotate(year=ExtractYear('admission_date'))
+        .values('year').annotate(count=Count('id')).order_by('year')
+    )
+    adm_years = [str(r['year']) for r in admissions if r['year']]
+    adm_values = [r['count'] for r in admissions if r['year']]
+
+    # --- Рисуем фигуру с двумя подграфиками ---
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+    fig.suptitle('Статистика зоопарка (matplotlib, серверная генерация)', fontsize=13, fontweight='bold')
+
+    # Подграфик 1 — распределение по семействам
+    if fam_labels:
+        bars = ax1.bar(fam_labels, fam_values, color='#f4a259')
+        ax1.set_title('Животные по семействам')
+        ax1.set_ylabel('Количество')
+        ax1.tick_params(axis='x', rotation=45)
+        for b in bars:
+            ax1.text(b.get_x() + b.get_width() / 2, b.get_height(),
+                     int(b.get_height()), ha='center', va='bottom', fontsize=8)
+    else:
+        ax1.text(0.5, 0.5, 'Нет данных', ha='center', va='center')
+
+    # Подграфик 2 — динамика поступлений по годам
+    if adm_years:
+        ax2.plot(adm_years, adm_values, marker='o', color='#2a9d8f', linewidth=2)
+        ax2.fill_between(range(len(adm_years)), adm_values, alpha=0.15, color='#2a9d8f')
+        ax2.set_title('Поступления животных по годам')
+        ax2.set_ylabel('Количество')
+        ax2.tick_params(axis='x', rotation=45)
+        ax2.grid(True, alpha=0.3)
+    else:
+        ax2.text(0.5, 0.5, 'Нет данных', ha='center', va='center')
+
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+
+    # --- Сохраняем в буфер и отдаём как PNG ---
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format='png', dpi=90)
+    plt.close(fig)  # освобождаем память
+    buffer.seek(0)
+    return HttpResponse(buffer.getvalue(), content_type='image/png')

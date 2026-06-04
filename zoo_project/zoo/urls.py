@@ -29,4 +29,6 @@ urlpatterns = [
 
     # Statistics
     path('statistics/', views.statistics_view, name='statistics'),
+    # График matplotlib (генерируется на сервере, отдаётся как PNG)
+    path('statistics/chart.png', views.statistics_chart_png, name='statistics_chart'),
 ]

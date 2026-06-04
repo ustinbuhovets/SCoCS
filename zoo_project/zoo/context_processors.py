@@ -22,6 +22,7 @@ def zoo_context(request):
         user_tz = pytz.timezone('Europe/Minsk')
 
     now_user = now_utc.astimezone(user_tz)
+    now_utc_formatted = now_utc.strftime('%d/%m/%Y %H:%M')
 
     # Текстовый календарь текущего месяца
     cal = calendar.TextCalendar(firstweekday=0)
@@ -29,6 +30,7 @@ def zoo_context(request):
 
     return {
         'current_datetime_utc': now_utc,
+        'current_datetime_utc_formatted': now_utc_formatted,
         'current_datetime_user': now_user,
         'user_timezone': user_tz_name,
         'current_date_formatted': now_user.strftime('%d/%m/%Y'),

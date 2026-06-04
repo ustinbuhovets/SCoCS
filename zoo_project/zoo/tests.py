@@ -633,3 +633,409 @@ class ParallelViewTest(TestCase):
         data = json.loads(resp.content)
         self.assertIn('results', data)
         self.assertEqual(len(data['results']), 15)
+
+
+# ─────────────────────────────────────────────────────────────
+# Дополнительные тесты представлений (расширение покрытия)
+# ─────────────────────────────────────────────────────────────
+
+def make_animal(species, premises, name='Шерхан'):
+    return Animal.objects.create(
+        name=name, species=species, premises=premises,
+        admission_date=date.today(), birth_year=2019,
+        gender='M', description='Описание', is_active=True
+    )
+
+
+class RegistrationFlowTest(TestCase):
+    """Регистрация: валидный взрослый проходит, несовершеннолетний — нет."""
+
+    def _data(self, dob):
+        return {
+            'username': 'newuser', 'first_name': 'Иван', 'last_name': 'Иванов',
+            'email': 'newuser@test.com', 'password1': 'StrongPass!234',
+            'password2': 'StrongPass!234', 'date_of_birth': dob,
+            'agree_terms': 'on',
+        }
+
+    def test_register_adult_creates_user(self):
+        adult = date(date.today().year - 25, 1, 1).isoformat()
+        resp = self.client.post(reverse('register'), self._data(adult))
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(User.objects.filter(username='newuser').exists())
+
+    def test_register_minor_rejected(self):
+        minor = date(date.today().year - 10, 1, 1).isoformat()
+        resp = self.client.post(reverse('register'), self._data(minor))
+        self.assertEqual(resp.status_code, 200)  # форма с ошибкой
+        self.assertFalse(User.objects.filter(username='newuser').exists())
+
+    def test_register_get(self):
+        resp = self.client.get(reverse('register'))
+        self.assertEqual(resp.status_code, 200)
+
+
+class AuthFlowTest(TestCase):
+    def setUp(self):
+        self.user = make_user('logme', 'pass12345')
+
+    def test_login_logout(self):
+        ok = self.client.login(username='logme', password='pass12345')
+        self.assertTrue(ok)
+        resp = self.client.get(reverse('logout'))
+        self.assertEqual(resp.status_code, 302)
+
+    def test_profile_view(self):
+        self.client.login(username='logme', password='pass12345')
+        resp = self.client.get(reverse('profile'))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_profile_edit_get_and_post(self):
+        self.client.login(username='logme', password='pass12345')
+        resp = self.client.get(reverse('profile_edit'))
+        self.assertEqual(resp.status_code, 200)
+        resp = self.client.post(reverse('profile_edit'), {
+            'first_name': 'Имя', 'last_name': 'Фамилия',
+            'email': 'logme@test.com', 'phone': '', 'timezone': 'Europe/Minsk',
+            'bio': 'Привет',
+        })
+        self.assertEqual(resp.status_code, 302)
+
+
+class ReviewPostTest(TestCase):
+    def setUp(self):
+        self.user = make_user('reviewer', 'pass12345')
+
+    def test_post_review(self):
+        self.client.login(username='reviewer', password='pass12345')
+        resp = self.client.post(reverse('reviews'), {
+            'name': 'Аноним', 'rating': 5,
+            'text': 'Отличный зоопарк, очень понравилось!',
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(Review.objects.count(), 1)
+
+    def test_short_review_rejected(self):
+        self.client.login(username='reviewer', password='pass12345')
+        resp = self.client.post(reverse('reviews'), {
+            'name': 'Аноним', 'rating': 5, 'text': 'Ок',
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(Review.objects.count(), 0)
+
+
+class TicketCrudTest(TestCase):
+    """Полный CRUD билета для обычного пользователя + проверка владельца."""
+
+    def setUp(self):
+        self.user = make_user('buyer', 'pass12345')
+        self.other = make_user('buyer2', 'pass12345')
+        self.tt = TicketType.objects.create(
+            name='Взрослый', price_weekday=10, price_weekend=14
+        )
+
+    def _make_ticket(self, user=None):
+        return Ticket.objects.create(
+            user=user or self.user, ticket_type=self.tt,
+            visit_date=date.today() + timedelta(days=3),
+            quantity=2, unit_price=10, total_price=0,
+        )
+
+    def test_buy_ticket_create(self):
+        self.client.login(username='buyer', password='pass12345')
+        resp = self.client.post(reverse('buy_ticket'), {
+            'ticket_type': self.tt.pk,
+            'visit_date': (date.today() + timedelta(days=5)).isoformat(),
+            'quantity': 3, 'promo_code': '',
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(Ticket.objects.filter(user=self.user).count(), 1)
+
+    def test_my_tickets_read(self):
+        self._make_ticket()
+        self.client.login(username='buyer', password='pass12345')
+        resp = self.client.get(reverse('my_tickets'))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_ticket_update(self):
+        t = self._make_ticket()
+        self.client.login(username='buyer', password='pass12345')
+        resp = self.client.post(reverse('ticket_update', args=[t.pk]), {
+            'visit_date': (date.today() + timedelta(days=10)).isoformat(),
+            'quantity': 5,
+        })
+        self.assertEqual(resp.status_code, 302)
+        t.refresh_from_db()
+        self.assertEqual(t.quantity, 5)
+
+    def test_ticket_update_get(self):
+        t = self._make_ticket()
+        self.client.login(username='buyer', password='pass12345')
+        resp = self.client.get(reverse('ticket_update', args=[t.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_ticket_update_forbidden_for_other(self):
+        t = self._make_ticket(user=self.user)
+        self.client.login(username='buyer2', password='pass12345')
+        resp = self.client.post(reverse('ticket_update', args=[t.pk]), {
+            'visit_date': (date.today() + timedelta(days=10)).isoformat(),
+            'quantity': 9,
+        })
+        self.assertEqual(resp.status_code, 302)
+        t.refresh_from_db()
+        self.assertNotEqual(t.quantity, 9)  # чужой не смог изменить
+
+    def test_ticket_cancel_delete(self):
+        t = self._make_ticket()
+        self.client.login(username='buyer', password='pass12345')
+        resp = self.client.post(reverse('ticket_cancel', args=[t.pk]))
+        self.assertEqual(resp.status_code, 302)
+        self.assertFalse(Ticket.objects.filter(pk=t.pk).exists())
+
+    def test_ticket_cancel_get_confirm(self):
+        t = self._make_ticket()
+        self.client.login(username='buyer', password='pass12345')
+        resp = self.client.get(reverse('ticket_cancel', args=[t.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_ticket_cancel_forbidden_for_other(self):
+        t = self._make_ticket(user=self.user)
+        self.client.login(username='buyer2', password='pass12345')
+        resp = self.client.post(reverse('ticket_cancel', args=[t.pk]))
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(Ticket.objects.filter(pk=t.pk).exists())  # чужой не удалил
+
+    def test_buy_ticket_requires_login(self):
+        resp = self.client.get(reverse('buy_ticket'))
+        self.assertEqual(resp.status_code, 302)
+
+
+class StaffCabinetTest(TestCase):
+    def setUp(self):
+        self.family, self.species, self.feed, self.country, self.comp, self.premises = make_zoo_data()
+        self.user = make_user('keeper', 'pass12345')
+        self.staff = Staff.objects.create(
+            user=self.user, first_name='Пётр', last_name='Смотрящий',
+            phone='+375 (29) 123-45-67', email='keeper@test.com',
+            date_of_birth=date(1990, 5, 5),
+        )
+        self.animal = make_animal(self.species, self.premises)
+        self.animal.caretaker = self.staff
+        self.animal.save()
+
+    def test_staff_cabinet_accessible(self):
+        self.client.login(username='keeper', password='pass12345')
+        resp = self.client.get(reverse('staff_my_animals'))
+        self.assertEqual(resp.status_code, 200)
+
+
+class PremisesDetailTest(TestCase):
+    def test_premises_detail_200(self):
+        family, species, feed, country, comp, premises = make_zoo_data()
+        resp = self.client.get(reverse('premises_detail', args=[premises.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+
+class NewsAndPagesExtraTest(TestCase):
+    def setUp(self):
+        self.article = Article.objects.create(
+            title='Новость', summary='Кратко', content='Полный текст',
+            is_published=True,
+        )
+
+    def test_news_detail_200(self):
+        resp = self.client.get(reverse('news_detail', args=[self.article.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_glossary_search(self):
+        Term.objects.create(question='Что такое зоопарк?', answer='Это парк животных')
+        resp = self.client.get(reverse('glossary'), {'q': 'зоопарк'})
+        self.assertEqual(resp.status_code, 200)
+
+    def test_promo_with_check(self):
+        PromoCode.objects.create(
+            code='SUMMER', discount_percent=10,
+            valid_from=date.today() - timedelta(days=1),
+            valid_until=date.today() + timedelta(days=30),
+        )
+        resp = self.client.get(reverse('promo'), {'code': 'SUMMER'})
+        self.assertEqual(resp.status_code, 200)
+
+    def test_vacancies_200(self):
+        Vacancy.objects.create(title='Зоолог', description='Уход за животными')
+        resp = self.client.get(reverse('vacancies'))
+        self.assertEqual(resp.status_code, 200)
+
+
+class MatplotlibChartTest(TestCase):
+    """График matplotlib должен отдаваться как PNG."""
+
+    def test_chart_returns_png(self):
+        family, species, feed, country, comp, premises = make_zoo_data()
+        make_animal(species, premises)
+        resp = self.client.get(reverse('statistics_chart'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Content-Type'], 'image/png')
+        self.assertTrue(resp.content[:8] == b'\x89PNG\r\n\x1a\n')  # PNG-сигнатура
+
+    def test_chart_empty_data(self):
+        resp = self.client.get(reverse('statistics_chart'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Content-Type'], 'image/png')
+
+
+class ApiTest(TestCase):
+    def setUp(self):
+        self.family, self.species, self.feed, self.country, self.comp, self.premises = make_zoo_data()
+        self.animal = make_animal(self.species, self.premises)
+        self.user = make_user('apiuser', 'pass12345')
+
+    def test_api_animals_requires_auth(self):
+        resp = self.client.get(reverse('api_animals'))
+        self.assertEqual(resp.status_code, 401)
+
+    def test_api_animals_authed(self):
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_animals'))
+        self.assertEqual(resp.status_code, 200)
+        data = json.loads(resp.content)
+        self.assertIn('results', data)
+
+    def test_api_animal_detail_authed(self):
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_animal_detail', args=[self.animal.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_api_animal_detail_404(self):
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_animal_detail', args=[99999]))
+        self.assertEqual(resp.status_code, 404)
+
+    def test_api_statistics_authed(self):
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_statistics'))
+        self.assertEqual(resp.status_code, 200)
+
+    @patch('api.views.requests.get')
+    def test_api_weather_mocked(self, mock_get):
+        mock_get.return_value = MagicMock(status_code=200, json=lambda: {'current': {'temperature_2m': 5}})
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_weather'))
+        self.assertEqual(resp.status_code, 200)
+
+    @patch('api.views.requests.get')
+    def test_api_wikipedia_mocked(self, mock_get):
+        mock_get.return_value = MagicMock(
+            status_code=200,
+            json=lambda: {'title': 'Tiger', 'extract': 'Big cat', 'content_urls': {}, 'thumbnail': {}}
+        )
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_wikipedia'), {'title': 'Tiger'})
+        self.assertEqual(resp.status_code, 200)
+
+    def test_api_wikipedia_no_title(self):
+        self.client.login(username='apiuser', password='pass12345')
+        resp = self.client.get(reverse('api_wikipedia'))
+        self.assertEqual(resp.status_code, 400)
+
+
+class FeedingScheduleAdminFlowTest(TestCase):
+    def setUp(self):
+        self.family, self.species, self.feed, self.country, self.comp, self.premises = make_zoo_data()
+        self.animal = make_animal(self.species, self.premises)
+        self.admin = make_user('boss', 'pass12345', is_super=True)
+
+    def test_feeding_create_by_admin(self):
+        self.client.login(username='boss', password='pass12345')
+        resp = self.client.post(
+            reverse('feeding_schedule_create', args=[self.animal.pk]),
+            {'animal': self.animal.pk, 'feed_type': self.feed.pk,
+             'day_of_week': 0, 'time': '09:00', 'amount': 3.5, 'notes': ''}
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(FeedingSchedule.objects.count(), 1)
+
+
+class TimezoneContextTest(TestCase):
+    """Проверяем context_processor: таймзона, UTC и текстовый календарь."""
+
+    def test_context_has_calendar_and_tz(self):
+        resp = self.client.get(reverse('home'))
+        self.assertIn('calendar_text', resp.context)
+        self.assertIn('current_datetime_utc', resp.context)
+        self.assertIn('user_timezone', resp.context)
+
+
+class HomeWeatherTest(TestCase):
+    """Покрываем хелперы погоды на главной (через мок внешнего API)."""
+
+    @patch('zoo.views.requests.get')
+    def test_home_with_weather(self, mock_get):
+        mock_get.return_value = MagicMock(
+            status_code=200,
+            json=lambda: {'current': {
+                'temperature_2m': 3.2, 'weather_code': 0,
+                'wind_speed_10m': 2.0, 'relative_humidity_2m': 80,
+            }}
+        )
+        resp = self.client.get(reverse('home'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIsNotNone(resp.context['weather'])
+
+    @patch('zoo.views.requests.get')
+    def test_home_various_weather_codes(self, mock_get):
+        for code in (0, 1, 3, 45, 61, 71, 80, 95):
+            mock_get.return_value = MagicMock(
+                status_code=200,
+                json=lambda c=code: {'current': {
+                    'temperature_2m': 1, 'weather_code': c,
+                    'wind_speed_10m': 1, 'relative_humidity_2m': 50,
+                }}
+            )
+            resp = self.client.get(reverse('home'))
+            self.assertEqual(resp.status_code, 200)
+
+
+class AnimalUpdateAdminTest(TestCase):
+    def setUp(self):
+        self.family, self.species, self.feed, self.country, self.comp, self.premises = make_zoo_data()
+        self.animal = make_animal(self.species, self.premises)
+        self.admin = make_user('chief', 'pass12345', is_super=True)
+
+    def test_update_get(self):
+        self.client.login(username='chief', password='pass12345')
+        resp = self.client.get(reverse('animal_update', args=[self.animal.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+    def test_update_post(self):
+        self.client.login(username='chief', password='pass12345')
+        resp = self.client.post(reverse('animal_update', args=[self.animal.pk]), {
+            'name': 'Новое имя', 'species': self.species.pk,
+            'premises': self.premises.pk,
+            'admission_date': date.today().isoformat(),
+            'birth_year': 2020, 'gender': 'F',
+            'description': 'Обновлённое описание', 'is_active': True,
+        })
+        self.assertEqual(resp.status_code, 302)
+        self.animal.refresh_from_db()
+        self.assertEqual(self.animal.name, 'Новое имя')
+
+    def test_update_forbidden_for_regular(self):
+        make_user('plain', 'pass12345')
+        self.client.login(username='plain', password='pass12345')
+        resp = self.client.get(reverse('animal_update', args=[self.animal.pk]))
+        self.assertEqual(resp.status_code, 302)  # редирект, нет прав
+
+    def test_delete_get_confirm(self):
+        self.client.login(username='chief', password='pass12345')
+        resp = self.client.get(reverse('animal_delete', args=[self.animal.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+
+class ParallelTaskBTest(TestCase):
+    def test_task_b_returns_json(self):
+        resp = self.client.get(reverse('parallel_task_b'))
+        self.assertEqual(resp.status_code, 200)
+        data = json.loads(resp.content)
+        self.assertIn('count', data)
+        self.assertIn('first_10', data)

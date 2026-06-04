@@ -16,6 +16,8 @@ document.querySelectorAll('input[placeholder*="+375"]').forEach(input => {
 });
 
 // ── Client-side form validation ──────────────────────────────
+// КЛИЕНТСКАЯ ВАЛИДАЦИЯ: Bootstrap-проверка форм на стороне браузера
+// (checkValidity) — срабатывает на формах с атрибутом novalidate.
 (function() {
   const forms = document.querySelectorAll('form[novalidate]');
   forms.forEach(form => {

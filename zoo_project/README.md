@@ -12,10 +12,10 @@
 | БД (local)| SQLite |
 | БД (prod) | PostgreSQL 16 |
 | CSS       | Bootstrap 5.3 + кастомный CSS |
-| Графики   | Chart.js 4.4 |
+| Графики   | Chart.js 4.4 (фронтенд) + matplotlib 3.9 (серверная генерация PNG) |
 | Деплой    | Gunicorn + WhiteNoise |
 | Контейнер | Docker + docker-compose |
-| Тесты     | pytest-django (79 тестов) |
+| Тесты     | pytest-django (121 тест, покрытие 87%) |
 | API 1     | Open-Meteo (погода, бесплатно) |
 | API 2     | Wikipedia REST API (справка, бесплатно) |
 
@@ -26,7 +26,7 @@
 ### 1. Клонировать репозиторий
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/zoo_project.git
+git clone https://github.com/ustinbuhovets/zoo_project.git
 cd zoo_project
 ```
 
@@ -87,10 +87,10 @@ python manage.py runserver
 
 ```bash
 # Собрать образ и запустить
-docker-compose up --build
+docker compose up --build
 
 # В фоне:
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 Приложение будет доступно на **http://localhost:8000/**
@@ -102,16 +102,18 @@ docker-compose up -d --build
 ## 🧪 Запуск тестов
 
 ```bash
-# Стандартные Django тесты
-python manage.py test zoo --verbosity=2
+# Тесты работают «из коробки» — настройки берутся из pytest.ini
+# (зоопроект использует zoo_project.settings_test: статика без manifest)
+pytest
 
-# С покрытием (coverage)
-pip install pytest pytest-django pytest-cov
-pytest --cov=zoo --cov=accounts --cov=pages --cov-report=term-missing
+# С покрытием (omit для populate_db настроен в .coveragerc)
+pytest --cov --cov-report=term-missing
 
-# Только быстрые unit-тесты
+# Только быстрые unit-тесты моделей
 pytest zoo/tests.py -k "Model" -v
 ```
+
+> Текущее состояние: **121 тест, покрытие 87%** (требование ≥80% выполнено).
 
 ---
 
@@ -125,7 +127,7 @@ zoo_project/
 │   ├── views.py      # CRUD + статистика + внешние API
 │   ├── forms.py      # Формы с валидацией
 │   ├── urls.py       # URL с re_path (regex)
-│   ├── tests.py      # 79 тестов
+│   ├── tests.py      # 121 тест
 │   └── management/commands/populate_db.py
 ├── accounts/         # Аутентификация и профили пользователей
 ├── pages/            # Общие страницы (новости, отзывы, промокоды...)
@@ -147,7 +149,8 @@ zoo_project/
 | `/` | Главная (последняя статья + погода) | Все |
 | `/animals/` | Список животных (поиск, фильтр, сортировка) | Все |
 | `/animals/<id>/` | Детали животного + Wikipedia | Все |
-| `/statistics/` | Статистика + графики Chart.js | Все |
+| `/statistics/` | Статистика + графики (matplotlib PNG + Chart.js) | Все |
+| `/statistics/chart.png` | График matplotlib (серверная генерация PNG) | Все |
 | `/premises/` | Помещения по комплексам | Все |
 | `/about/` | О компании + история | Все |
 | `/news/` | Новости | Все |
@@ -158,7 +161,9 @@ zoo_project/
 | `/reviews/` | Отзывы + форма добавления | Форма — только auth |
 | `/promo/` | Промокоды + проверка | Все |
 | `/tickets/buy/` | Купить билет | Auth |
-| `/tickets/my/` | Мои билеты | Auth |
+| `/tickets/my/` | Мои билеты (просмотр) | Auth |
+| `/tickets/<id>/edit/` | Редактировать билет (свой) | Auth |
+| `/tickets/<id>/cancel/` | Отменить билет (свой) | Auth |
 | `/accounts/profile/` | Личный кабинет | Auth |
 | `/staff/` | Список сотрудников | Admin/Staff |
 | `/staff/my-animals/` | Кабинет сотрудника | Staff |
@@ -201,7 +206,7 @@ zoo_project/
 ## 🏗️ Выполненные требования
 
 - [x] Модели с **OneToOneField**, **ForeignKey**, **ManyToManyField**
-- [x] CRUD для всех моделей
+- [x] CRUD для всех моделей (включая управление билетами пользователем: create/read/update/delete)
 - [x] Панель Admin с фильтрацией, поиском, inline-редактированием
 - [x] Аутентификация и авторизация (регистрация, вход, выход)
 - [x] Разграничение прав (superuser / staff / visitor / anonymous)
@@ -212,9 +217,9 @@ zoo_project/
 - [x] Часовой пояс, текущая дата в формате DD/MM/YYYY, календарь
 - [x] Телефон в формате `+375 (29) XXX-XX-XX`
 - [x] Возрастное ограничение 18+
-- [x] Графики (Chart.js: doughnut, bar, line)
+- [x] Визуализация: matplotlib (PNG, бэкенд) + Chart.js (doughnut, bar, line)
 - [x] Поиск и сортировка
-- [x] 79 тестов (покрытие >80%)
+- [x] 121 тест (покрытие 87%, ≥80%)
 - [x] Logging (5 уровней, файловый + консольный, уровень из конфига)
 - [x] CSS (Bootstrap 5 + кастомный)
 - [x] Валидация форм (server-side + client-side)

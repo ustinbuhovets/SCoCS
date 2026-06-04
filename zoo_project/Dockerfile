@@ -8,11 +8,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Install Python deps
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt requirements-prod.txt ./
+RUN pip install --no-cache-dir -r requirements-prod.txt
 
 # Copy project
 COPY . .
+
+# Seed media — копируем до того как volume перекроет /app/media
+RUN cp -r media media_seed
 
 # Create required directories
 RUN mkdir -p logs media staticfiles

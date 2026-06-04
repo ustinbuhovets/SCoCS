@@ -9,6 +9,7 @@ import logging
 from datetime import date, timedelta
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 logger = logging.getLogger('zoo')
 
@@ -23,6 +24,7 @@ class Command(BaseCommand):
         self._create_zoo_data()
         self._create_pages_data()
         self._create_staff_users()
+        self._create_demo_user_content()
 
         self.stdout.write(self.style.SUCCESS('✅ База данных успешно заполнена!'))
         self.stdout.write('   👤 Суперпользователь: admin / admin123')
@@ -229,64 +231,67 @@ class Command(BaseCommand):
             ('Амур', species['Амурский тигр'], premises['Клетка тигров'],
              staff_obj['zookeeper1'], date(2019, 5, 10), 2018, 'M',
              'Величественный тигр с ярким полосатым окрасом.',
-             'Самый крупный подвид тигра. Занесён в Красную книгу.', 180.5, 1.1),
+             'Самый крупный подвид тигра. Занесён в Красную книгу.', 180.5, 1.1, 'animals/tiger.jpg'),
             ('Сима', species['Амурский тигр'], premises['Клетка тигров'],
              staff_obj['zookeeper1'], date(2020, 3, 1), 2019, 'F',
              'Тигрица, рождённая в Хабаровском зоопарке.',
-             'Отлично адаптировалась к условиям зоопарка.', 130.0, 0.95),
+             'Отлично адаптировалась к условиям зоопарка.', 130.0, 0.95, 'animals/tiger.jpg'),
             ('Симба', species['Африканский лев'], premises['Клетка львов'],
              staff_obj['zookeeper1'], date(2018, 8, 15), 2017, 'M',
              'Африканский лев с пышной гривой.',
-             'Может издавать рёв, слышный на 8 км.', 190.0, 1.2),
+             'Может издавать рёв, слышный на 8 км.', 190.0, 1.2, 'animals/lion.jpg'),
             ('Нала', species['Африканский лев'], premises['Клетка львов'],
              staff_obj['zookeeper1'], date(2021, 2, 20), 2020, 'F',
              'Молодая львица, привезённая из Германии.',
-             'Быстро приняла коллектив.', 120.0, 1.0),
+             'Быстро приняла коллектив.', 120.0, 1.0, 'animals/lion.jpg'),
             ('Ирбис', species['Снежный барс'], premises['Вольер барсов'],
              staff_obj['zookeeper1'], date(2022, 6, 5), 2021, 'M',
              'Снежный барс из горных районов Тянь-Шаня.',
-             'Способен перепрыгивать расстояния до 15 метров.', 45.0, 0.6),
+             'Способен перепрыгивать расстояния до 15 метров.', 45.0, 0.6, 'animals/snow_leopard.jpg'),
             ('Акела', species['Волк серый'], premises['Вольер волков'],
              staff_obj['zookeeper1'], date(2017, 11, 3), 2016, 'M',
              'Вожак стаи, серый волк из Беловежской пущи.',
-             'Способен развивать скорость до 65 км/ч.', 40.0, 0.75),
+             'Способен развивать скорость до 65 км/ч.', 40.0, 0.75, 'animals/wolf.jpg'),
             ('Мишка', species['Бурый медведь'], premises['Берлога медведей'],
              staff_obj['keeper2'], date(2015, 4, 18), 2014, 'M',
              'Бурый медведь, любитель рыбы и мёда.',
-             'Несмотря на размер, умеет лазить по деревьям.', 280.0, 1.5),
+             'Несмотря на размер, умеет лазить по деревьям.', 280.0, 1.5, 'animals/bear.jpg'),
             ('Маша', species['Бурый медведь'], premises['Берлога медведей'],
              staff_obj['keeper2'], date(2016, 9, 7), 2015, 'F',
              'Медведица, мать двух медвежат.',
-             'Зимой впадает в спячку до 6 месяцев.', 210.0, 1.3),
+             'Зимой впадает в спячку до 6 месяцев.', 210.0, 1.3, 'animals/bear.jpg'),
             ('Кинг', species['Горилла'], premises['Дом горилл'],
              staff_obj['vet1'], date(2013, 7, 25), 2008, 'M',
              'Самец гориллы — альфа группы.',
-             'Сила рук в 6 раз превышает человеческую.', 180.0, 1.8),
+             'Сила рук в 6 раз превышает человеческую.', 180.0, 1.8, 'animals/gorilla.jpg'),
             ('Луна', species['Шимпанзе'], premises['Вольер шимпанзе'],
              staff_obj['vet1'], date(2019, 12, 10), 2018, 'F',
              'Молодая шимпанзе, очень общительная.',
-             'Умеет пользоваться простыми инструментами.', 52.0, 1.2),
+             'Умеет пользоваться простыми инструментами.', 52.0, 1.2, 'animals/chimpanzee.jpg'),
             ('Раджа', species['Азиатский слон'], premises['Слоновник'],
              staff_obj['keeper2'], date(2010, 1, 30), 2003, 'M',
              'Азиатский слон, прибывший из Таиланда.',
-             'Может запомнить сотни людей и мест.', 4200.0, 2.8),
+             'Может запомнить сотни людей и мест.', 4200.0, 2.8, 'animals/elephant.jpg'),
             ('Жора', species['Жираф'], premises['Вольер жирафов'],
              staff_obj['keeper2'], date(2021, 8, 11), 2020, 'M',
              'Молодой жираф с характерным пятнистым узором.',
-             'Язык жирафа достигает 45–50 см в длину.', 900.0, 5.2),
+             'Язык жирафа достигает 45–50 см в длину.', 900.0, 5.2, 'animals/giraffe.jpg'),
         ]
 
         for (name, sp, prem, caretaker, admit, birth_yr,
-             gender, desc, facts, weight, height) in animals_data:
+             gender, desc, facts, weight, height, photo) in animals_data:
             a, created = Animal.objects.get_or_create(
                 name=name, species=sp,
                 defaults={
                     'premises': prem, 'caretaker': caretaker,
                     'admission_date': admit, 'birth_year': birth_yr,
                     'gender': gender, 'description': desc, 'facts': facts,
-                    'weight': weight, 'height': height,
+                    'weight': weight, 'height': height, 'photo': photo,
                 }
             )
+            if not a.photo:
+                a.photo = photo
+                a.save(update_fields=['photo'])
             # Добавляем страны
             if sp.name == 'Амурский тигр':
                 a.habitat_countries.add(countries['Россия'], countries['Китай'])
@@ -307,17 +312,20 @@ class Command(BaseCommand):
         self.stdout.write(f'  ✓ Животные: {total}')
 
         # ── Расписание кормления ────────────────────────────────
-        amur = Animal.objects.filter(name='Амур').first()
-        if amur and not amur.feeding_schedules.exists():
-            FeedingSchedule.objects.create(
-                animal=amur, feed_type=feeds['Мясо свежее'],
-                day_of_week=0, time='09:00', amount=4.0
-            )
-            FeedingSchedule.objects.create(
-                animal=amur, feed_type=feeds['Мясо свежее'],
-                day_of_week=0, time='17:00', amount=4.0
-            )
-        self.stdout.write('  ✓ Расписания кормления добавлены')
+        import datetime as _dt
+        schedule_count = 0
+        for idx, a in enumerate(Animal.objects.all()[:8]):
+            if a.feeding_schedules.exists():
+                continue
+            ft = a.feed_types.first() or feeds['Мясо свежее']
+            # утреннее и вечернее кормление в будний день
+            for day, t, amt in [(idx % 5, _dt.time(9, 0), 3.5), (idx % 5, _dt.time(17, 0), 2.5)]:
+                FeedingSchedule.objects.get_or_create(
+                    animal=a, feed_type=ft, day_of_week=day, time=t,
+                    defaults={'amount': amt, 'notes': 'Плановое кормление'}
+                )
+                schedule_count += 1
+        self.stdout.write(f'  ✓ Расписания кормления добавлены ({schedule_count})')
 
     def _create_pages_data(self):
         from pages.models import (
@@ -355,19 +363,20 @@ class Command(BaseCommand):
             )
 
         # ── Статьи ──────────────────────────────────────────────
+        now = timezone.now()
         articles_data = [
             ('В зоопарк прибыл амурский тигрёнок',
              'Новорождённый тигрёнок уже стал любимцем посетителей.',
-             'Подробный текст о тигрёнке...', date.today() - timedelta(days=5)),
+             'Подробный текст о тигрёнке...', now - timedelta(days=5)),
             ('День рождения Раджи — азиатскому слону исполнился 21 год',
              'Сотрудники зоопарка поздравили старожила торжественным угощением.',
-             'Подробный текст о слоне...', date.today() - timedelta(days=14)),
+             'Подробный текст о слоне...', now - timedelta(days=14)),
             ('Редкая горилла Кинг прошёл плановый медосмотр',
              'Ветеринары зафиксировали отличное состояние здоровья самца гориллы.',
-             'Подробный текст о горилле...', date.today() - timedelta(days=30)),
+             'Подробный текст о горилле...', now - timedelta(days=30)),
             ('Зоопарк запустил программу экологического образования для школьников',
              'Новая образовательная программа охватывает 5 000 детей ежегодно.',
-             'Подробный текст о программе...', date.today() - timedelta(days=60)),
+             'Подробный текст о программе...', now - timedelta(days=60)),
         ]
         for title, summary, content, pub_date in articles_data:
             Article.objects.get_or_create(
@@ -485,3 +494,44 @@ class Command(BaseCommand):
             user.save()
             UserProfile.objects.get_or_create(user=user, defaults={'role': 'visitor'})
             self.stdout.write('  ✓ Тестовый посетитель: visitor1')
+
+    def _create_demo_user_content(self):
+        """Демонстрационные отзывы и билеты (для наполнения списков)."""
+        import datetime as _dt
+        from pages.models import Review, TicketType, Ticket
+
+        visitor = User.objects.filter(username='visitor1').first()
+        admin = User.objects.filter(username='admin').first()
+        users = [u for u in (visitor, admin) if u]
+        if not users:
+            return
+
+        # ── Отзывы ──────────────────────────────────────────────
+        reviews_data = [
+            ('Мария', 5, 'Прекрасный зоопарк! Дети в восторге от приматов и тигров.'),
+            ('Андрей', 4, 'Хорошие вольеры, чисто и ухоженно. Не хватило кафе рядом со львами.'),
+            ('Ольга', 5, 'Отдельное спасибо смотрителям — животные явно ухожены и здоровы.'),
+            ('Дмитрий', 3, 'Неплохо, но в выходные слишком много людей у слонов.'),
+            ('Екатерина', 5, 'Очень понравилась программа кормления, ходим всей семьёй каждый месяц.'),
+        ]
+        if Review.objects.count() == 0:
+            for i, (name, rating, text) in enumerate(reviews_data):
+                Review.objects.create(
+                    user=users[i % len(users)], name=name,
+                    rating=rating, text=text, is_approved=True
+                )
+            self.stdout.write(f'  ✓ Отзывы созданы ({Review.objects.count()})')
+
+        # ── Билеты ──────────────────────────────────────────────
+        if visitor and Ticket.objects.count() == 0:
+            tt = TicketType.objects.first()
+            if tt:
+                today = _dt.date.today()
+                for days, qty in [(3, 2), (7, 1), (14, 4)]:
+                    visit = today + _dt.timedelta(days=days)
+                    Ticket.objects.create(
+                        user=visitor, ticket_type=tt, visit_date=visit,
+                        quantity=qty, unit_price=tt.get_price_for_date(visit),
+                        total_price=0, status='paid',
+                    )
+                self.stdout.write(f'  ✓ Билеты созданы ({Ticket.objects.count()})')

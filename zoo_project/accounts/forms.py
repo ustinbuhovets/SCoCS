@@ -49,13 +49,13 @@ class CustomUserCreationForm(UserCreationForm):
         label='Телефон'
     )
     date_of_birth = forms.DateField(
-        required=False,
+        required=True,
         widget=forms.DateInput(attrs={
             'class': 'form-control',
             'type': 'date',
         }),
         label='Дата рождения',
-        help_text='Необходимо быть старше 18 лет'
+        help_text='Регистрация доступна только лицам старше 18 лет'
     )
     agree_terms = forms.BooleanField(
         required=True,
@@ -85,14 +85,21 @@ class CustomUserCreationForm(UserCreationForm):
         self.fields['username'].label = 'Логин'
         self.fields['password1'].label = 'Пароль'
         self.fields['password2'].label = 'Подтверждение пароля'
+        # Клиентская валидация 18+: максимально допустимая дата рождения = сегодня - 18 лет
+        from datetime import date
+        today = date.today()
+        max_birth = today.replace(year=today.year - 18)
+        self.fields['date_of_birth'].widget.attrs['max'] = max_birth.isoformat()
 
     def clean_email(self):
+        # СЕРВЕРНАЯ ВАЛИДАЦИЯ: email должен быть уникальным
         email = self.cleaned_data.get('email')
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError('Пользователь с таким email уже существует.')
         return email
 
     def clean_date_of_birth(self):
+        # СЕРВЕРНАЯ ВАЛИДАЦИЯ: проверка возраста 18+ при регистрации
         from .models import validate_adult
         dob = self.cleaned_data.get('date_of_birth')
         if dob:
@@ -176,6 +183,7 @@ class ProfileEditForm(forms.ModelForm):
         }
 
     def clean_date_of_birth(self):
+        # СЕРВЕРНАЯ ВАЛИДАЦИЯ: проверка возраста 18+ при регистрации
         from .models import validate_adult
         dob = self.cleaned_data.get('date_of_birth')
         if dob:

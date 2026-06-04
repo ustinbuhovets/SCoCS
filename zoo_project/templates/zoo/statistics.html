@@ -67,6 +67,21 @@
     {% endif %}
   </div>
 
+  <!-- График matplotlib (сгенерирован на сервере, PNG) -->
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header">
+          <i class="bi bi-image me-2"></i>Распределение показателей (matplotlib — серверная генерация)
+        </div>
+        <div class="card-body text-center">
+          <img src="{% url 'statistics_chart' %}" class="img-fluid" alt="График matplotlib: распределение животных по семействам и поступления по годам">
+          <p class="small text-muted mt-2 mb-0">Изображение строится на бэкенде функцией <code>statistics_chart_png</code> и отдаётся как PNG.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Charts row -->
   <div class="row g-4 mb-4">
     <div class="col-md-6">

@@ -104,6 +104,7 @@ class AnimalForm(forms.ModelForm):
         }
 
     def clean_birth_year(self):
+        # СЕРВЕРНАЯ ВАЛИДАЦИЯ: год рождения не в будущем
         from datetime import date
         year = self.cleaned_data.get('birth_year')
         if year and year > date.today().year:

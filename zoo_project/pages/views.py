@@ -8,7 +8,7 @@ from .models import (
     Article, CompanyInfo, CompanyHistory, Term,
     Contact, Vacancy, Review, PromoCode, TicketType, Ticket
 )
-from .forms import ReviewForm, TicketBuyForm, PromoCheckForm
+from .forms import ReviewForm, TicketBuyForm, PromoCheckForm, TicketEditForm
 
 logger = logging.getLogger('pages')
 
@@ -190,3 +190,64 @@ def my_tickets(request):
         'ticket_type', 'promo_code'
     ).order_by('-purchase_date')
     return render(request, 'pages/my_tickets.html', {'tickets': tickets})
+
+
+@login_required
+def ticket_update(request, pk):
+    """Редактирование билета пользователем (U в CRUD).
+
+    Пользователь может изменить только СВОЙ билет (проверка владельца).
+    """
+    ticket = get_object_or_404(Ticket, pk=pk)
+    # Разграничение прав: редактировать можно только свой билет
+    if ticket.user != request.user:
+        messages.error(request, 'Вы можете редактировать только свои билеты.')
+        return redirect('my_tickets')
+    if ticket.status in ('used', 'cancelled'):
+        messages.error(request, 'Использованный или отменённый билет нельзя изменить.')
+        return redirect('my_tickets')
+
+    if request.method == 'POST':
+        form = TicketEditForm(request.POST)
+        if form.is_valid():
+            ticket.visit_date = form.cleaned_data['visit_date']
+            ticket.quantity = form.cleaned_data['quantity']
+            # пересчёт цены: unit_price зависит от дня недели
+            ticket.unit_price = ticket.ticket_type.get_price_for_date(ticket.visit_date)
+            ticket.save()  # total_price пересчитается в Ticket.save()
+            logger.info(f'Ticket #{ticket.pk} updated by {request.user.username}')
+            messages.success(request, f'Билет #{ticket.pk} обновлён. Новая сумма: {ticket.total_price} BYN')
+            return redirect('my_tickets')
+        else:
+            messages.error(request, 'Исправьте ошибки в форме.')
+    else:
+        form = TicketEditForm(initial={
+            'visit_date': ticket.visit_date,
+            'quantity': ticket.quantity,
+        })
+    return render(request, 'pages/ticket_edit.html', {'form': form, 'ticket': ticket})
+
+
+@login_required
+def ticket_cancel(request, pk):
+    """Отмена/удаление билета пользователем (D в CRUD).
+
+    Удалить можно только СВОЙ билет (проверка владельца).
+    """
+    ticket = get_object_or_404(Ticket, pk=pk)
+    # Разграничение прав: удалять можно только свой билет
+    if ticket.user != request.user:
+        messages.error(request, 'Вы можете отменять только свои билеты.')
+        return redirect('my_tickets')
+
+    if request.method == 'POST':
+        # вернём счётчик использования промокода, если был
+        if ticket.promo_code and ticket.promo_code.times_used > 0:
+            ticket.promo_code.times_used -= 1
+            ticket.promo_code.save(update_fields=['times_used'])
+        num = ticket.pk
+        ticket.delete()
+        logger.warning(f'Ticket #{num} cancelled (deleted) by {request.user.username}')
+        messages.success(request, f'Билет #{num} отменён.')
+        return redirect('my_tickets')
+    return render(request, 'pages/ticket_confirm_cancel.html', {'ticket': ticket})

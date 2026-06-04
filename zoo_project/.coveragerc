@@ -1,0 +1,21 @@
+[run]
+branch = False
+source = zoo, pages, accounts, api, parallel
+omit =
+    */migrations/*
+    */management/commands/populate_db.py
+    */apps.py
+    */tests.py
+    */__init__.py
+    */asgi.py
+    */wsgi.py
+    manage.py
+    zoo_project/settings*.py
+
+[report]
+show_missing = True
+skip_covered = False
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError

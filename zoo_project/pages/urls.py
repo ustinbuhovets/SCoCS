@@ -13,4 +13,6 @@ urlpatterns = [
     path('promo/', views.promo, name='promo'),
     path('tickets/buy/', views.buy_ticket, name='buy_ticket'),
     path('tickets/my/', views.my_tickets, name='my_tickets'),
+    re_path(r'^tickets/(?P<pk>[0-9]+)/edit/$', views.ticket_update, name='ticket_update'),
+    re_path(r'^tickets/(?P<pk>[0-9]+)/cancel/$', views.ticket_cancel, name='ticket_cancel'),
 ]
