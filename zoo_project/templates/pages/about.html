@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}О компании — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4"><i class="bi bi-info-circle me-2 text-warning"></i>О зоопарке</h2>
+  {% if company %}
+  <div class="row g-4">
+    <div class="col-md-8">
+      <div class="zoo-card card shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h3 class="fw-bold">{{ company.title }}</h3>
+          <p>{{ company.text }}</p>
+          {% if company.requisites %}<hr><h6>Реквизиты</h6><pre class="small">{{ company.requisites }}</pre>{% endif %}
+        </div>
+      </div>
+      {% if history %}
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header"><i class="bi bi-hourglass me-2"></i>История</div>
+        <div class="card-body">
+          {% for h in history %}
+          <div class="d-flex gap-3 mb-3 align-items-start">
+            <span class="badge bg-warning text-dark fs-6 px-3 py-2">{{ h.year }}</span>
+            <p class="mb-0 pt-1">{{ h.event }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="col-md-4">
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header">Контакты</div>
+        <ul class="list-group list-group-flush">
+          {% if company.address %}<li class="list-group-item"><i class="bi bi-geo-alt me-2 text-warning"></i>{{ company.address }}</li>{% endif %}
+          {% if company.phone %}<li class="list-group-item"><i class="bi bi-telephone me-2 text-warning"></i>{{ company.phone }}</li>{% endif %}
+          {% if company.email %}<li class="list-group-item"><i class="bi bi-envelope me-2 text-warning"></i>{{ company.email }}</li>{% endif %}
+          {% if company.founded_year %}<li class="list-group-item"><i class="bi bi-calendar me-2 text-warning"></i>Основан в {{ company.founded_year }} г.</li>{% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">Информация пока не добавлена.</p>
+  {% endif %}
+</div>
+{% endblock %}

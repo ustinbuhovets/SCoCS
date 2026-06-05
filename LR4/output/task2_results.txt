@@ -1,0 +1,107 @@
+Lab 4 — Task 2 — Text Analysis Report
+Generated : 2026-05-28 09:21:42
+=================================================================
+
+=================================================================
+  SENTENCES
+=================================================================
+  Total sentences          : 24
+    Declarative   (.)      : 15
+    Interrogative (?)      : 5
+    Exclamatory   (!)      : 4
+  Avg sentence length (chars, letters only): 53.0
+
+=================================================================
+  WORDS
+=================================================================
+  Total word tokens        : 230
+  Avg word length (chars)  : 4.98
+
+=================================================================
+  SMILEYS
+=================================================================
+  Count: 7
+  Found: :-), ;---((((, ;), :((, :-))), ;[[[[[[, :-((((
+
+=================================================================
+  VARIANT 8 — Words with UPPERCASE letters AND digits
+=================================================================
+  Count: 25
+  Words:
+    • LAB4
+    • Python3
+    • CPU2024
+    • GPU3090
+    • IEEE2023
+    • SupperPas1
+    • C00l
+    • Version2
+    • Version3
+    • API2024
+    • HTTP200
+    • HTTP404
+    • XYZ123
+    • ABC456
+    • Framework7
+    • Lab4
+    • Module2
+    • GPU8000
+    • CPU16
+    • LAB2024
+    • Python2
+    • Python3
+    • Python311
+    • KEY123
+    • ENV2024
+
+=================================================================
+  VARIANT 8 — Words consisting ENTIRELY of uppercase letters
+=================================================================
+  Count: 9
+  Words: API, FILES, HELLO, NOT, PASSWORD, PYTHON, REGEX, UPPERCASE, WORLD
+
+=================================================================
+  VARIANT 8 — Longest word starting with 'l'
+=================================================================
+  Word: 'laboratory'  (length: 10)
+
+=================================================================
+  VARIANT 8 — Repeated words
+=================================================================
+  Count of distinct repeated words: 34
+    'the'  — 19 times
+    'and'  — 10 times
+    'in'  — 7 times
+    'is'  — 5 times
+    'or'  — 4 times
+    'of'  — 4 times
+    'python'  — 3 times
+    'you'  — 3 times
+    'many'  — 3 times
+    'a'  — 3 times
+    'as'  — 3 times
+    'write'  — 3 times
+    'to'  — 2 times
+    'course'  — 2 times
+    'for'  — 2 times
+    'very'  — 2 times
+    'were'  — 2 times
+    'your'  — 2 times
+    'password'  — 2 times
+    'like'  — 2 times
+    'not'  — 2 times
+    'be'  — 2 times
+    'by'  — 2 times
+    'system'  — 2 times
+    'what'  — 2 times
+    'library'  — 2 times
+    'code'  — 2 times
+    'that'  — 2 times
+    'love'  — 2 times
+    'at'  — 2 times
+    'learn'  — 2 times
+    'are'  — 2 times
+    'documentation'  — 2 times
+    'remember'  — 2 times
+
+=================================================================

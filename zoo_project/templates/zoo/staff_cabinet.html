@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет сотрудника — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-1">Кабинет сотрудника</h2>
+  <p class="text-muted mb-4">{{ staff.full_name }} — {{ staff.position.name }}</p>
+  <div class="row g-4">
+    <div class="col-md-8">
+      <h5>Мои животные ({{ animals.count }})</h5>
+      {% for a in animals %}
+      <div class="card mb-2">
+        <div class="card-body d-flex gap-3">
+          <div>
+            <strong><a href="{% url 'animal_detail' a.pk %}">{{ a.name }}</a></strong>
+            <div class="text-muted small">{{ a.species.name }} | {{ a.premises.name }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      <h5>Расписание кормления</h5>
+      {% for f in feeding %}
+      <div class="card mb-2 shadow-sm">
+        <div class="card-body p-2 small">
+          <strong>{{ f.animal.name }}</strong><br>
+          {{ f.get_day_of_week_display }} {{ f.time|time:"H:i" }}<br>
+          {{ f.feed_type.name }} — {{ f.amount }} {{ f.feed_type.unit }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Животные — Минский зоопарк{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h2 class="fw-bold mb-0"><i class="bi bi-grid me-2 text-warning"></i>Наши животные</h2>
+    {% if user.is_superuser %}
+      <a href="{% url 'animal_create' %}" class="btn btn-success">
+        <i class="bi bi-plus-lg me-1"></i>Добавить животное
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Filter form -->
+  <div class="zoo-card card shadow-sm mb-4">
+    <div class="card-body">
+      <form method="get" action="{% url 'animal_list' %}" id="filterForm">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Поиск</label>
+            {{ form.q }}
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Семейство</label>
+            {{ form.family }}
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Комплекс</label>
+            {{ form.complex }}
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Континент</label>
+            {{ form.continent }}
+          </div>
+          <div class="col-md-1">
+            <label class="form-label small fw-semibold">Сортировка</label>
+            {{ form.sort }}
+          </div>
+          <div class="col-md-1 d-flex flex-column gap-1">
+            <div class="form-check mt-3">
+              {{ form.recent_only }}
+              <label class="form-check-label small" for="{{ form.recent_only.id_for_label }}">Новые</label>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary btn-sm px-4">
+            <i class="bi bi-search me-1"></i>Найти
+          </button>
+          <a href="{% url 'animal_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-x-lg me-1"></i>Сбросить
+          </a>
+          <span class="ms-auto text-muted small align-self-center">
+            Найдено: <strong>{{ total_count }}</strong>
+          </span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  {% if page_obj %}
+  <div class="row g-3">
+    {% for animal in page_obj %}
+    <div class="col-sm-6 col-md-4 col-lg-3">
+      <div class="card zoo-animal-card h-100 shadow-sm">
+        <a href="{% url 'animal_detail' animal.pk %}" class="text-decoration-none text-dark">
+          <div class="zoo-animal-img-wrap">
+            {% if animal.photo %}
+              <img src="{{ animal.photo.url }}" class="zoo-animal-img" alt="{{ animal.name }}">
+            {% else %}
+              <div class="zoo-animal-img-placeholder">🐾</div>
+            {% endif %}
+            {% if animal.is_recent %}
+              <span class="badge bg-success zoo-new-badge">Новое</span>
+            {% endif %}
+          </div>
+          <div class="card-body p-3">
+            <h6 class="fw-bold mb-1">{{ animal.name }}</h6>
+            <p class="text-muted small mb-1">{{ animal.species.name }}</p>
+            <p class="text-muted small mb-2" style="font-size:0.78rem">
+              <i class="bi bi-house me-1"></i>{{ animal.premises.complex.name }}
+            </p>
+            <div class="d-flex gap-1 flex-wrap">
+              {% if animal.gender == 'M' %}
+                <span class="badge bg-primary-subtle text-primary">♂ Самец</span>
+              {% elif animal.gender == 'F' %}
+                <span class="badge bg-danger-subtle text-danger">♀ Самка</span>
+              {% endif %}
+              <span class="badge bg-secondary-subtle text-secondary" style="font-size:0.7rem">
+                {{ animal.species.family.name }}
+              </span>
+            </div>
+          </div>
+        </a>
+        {% if user.is_superuser %}
+        <div class="card-footer p-2 d-flex gap-1">
+          <a href="{% url 'animal_update' animal.pk %}" class="btn btn-outline-warning btn-sm flex-grow-1">
+            <i class="bi bi-pencil"></i>
+          </a>
+          <a href="{% url 'animal_delete' animal.pk %}" class="btn btn-outline-danger btn-sm flex-grow-1">
+            <i class="bi bi-trash"></i>
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4 d-flex justify-content-center" aria-label="Пагинация">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">←</a>
+        </li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+          <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">→</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5 text-muted">
+    <div class="display-3 mb-3">🔍</div>
+    <h4>Животные не найдены</h4>
+    <p>Попробуйте изменить параметры поиска.</p>
+    <a href="{% url 'animal_list' %}" class="btn btn-primary">Показать всех</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

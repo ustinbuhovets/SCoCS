@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Статистика — Минский зоопарк{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4"><i class="bi bi-bar-chart-fill me-2 text-warning"></i>Статистика зоопарка</h2>
+
+  <!-- Summary cards -->
+  <div class="row g-3 mb-4">
+    {% for icon, label, value, color in stats_cards %}
+    {% endfor %}
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="card text-center border-0 shadow-sm h-100 zoo-stat-card">
+        <div class="card-body py-3">
+          <div class="display-6 mb-1">🐾</div>
+          <div class="fs-2 fw-bold text-warning">{{ total_animals }}</div>
+          <div class="small text-muted">Животных</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="card text-center border-0 shadow-sm h-100 zoo-stat-card">
+        <div class="card-body py-3">
+          <div class="display-6 mb-1">🔬</div>
+          <div class="fs-2 fw-bold text-primary">{{ total_species }}</div>
+          <div class="small text-muted">Видов</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="card text-center border-0 shadow-sm h-100 zoo-stat-card">
+        <div class="card-body py-3">
+          <div class="display-6 mb-1">🏛️</div>
+          <div class="fs-2 fw-bold text-success">{{ total_families }}</div>
+          <div class="small text-muted">Семейств</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="card text-center border-0 shadow-sm h-100 zoo-stat-card">
+        <div class="card-body py-3">
+          <div class="display-6 mb-1">👷</div>
+          <div class="fs-2 fw-bold text-info">{{ total_staff }}</div>
+          <div class="small text-muted">Сотрудников</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="card text-center border-0 shadow-sm h-100 zoo-stat-card">
+        <div class="card-body py-3">
+          <div class="display-6 mb-1">🏠</div>
+          <div class="fs-2 fw-bold text-danger">{{ total_premises }}</div>
+          <div class="small text-muted">Помещений</div>
+        </div>
+      </div>
+    </div>
+    {% if popular_species %}
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="card text-center border-0 shadow-sm h-100 zoo-stat-card">
+        <div class="card-body py-3">
+          <div class="display-6 mb-1">⭐</div>
+          <div class="fw-bold text-dark" style="font-size:0.9rem">{{ popular_species.name }}</div>
+          <div class="small text-muted">Самый многочисленный вид</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- График matplotlib (сгенерирован на сервере, PNG) -->
+  <div class="row g-4 mb-4">
+    <div class="col-12">
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header">
+          <i class="bi bi-image me-2"></i>Распределение показателей (matplotlib — серверная генерация)
+        </div>
+        <div class="card-body text-center">
+          <img src="{% url 'statistics_chart' %}" class="img-fluid" alt="График matplotlib: распределение животных по семействам и поступления по годам">
+          <p class="small text-muted mt-2 mb-0">Изображение строится на бэкенде функцией <code>statistics_chart_png</code> и отдаётся как PNG.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header zoo-card-header"><i class="bi bi-pie-chart me-2"></i>Животные по семействам</div>
+        <div class="card-body"><canvas id="chartFamily" height="280"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header zoo-card-header"><i class="bi bi-bar-chart me-2"></i>Животные по комплексам</div>
+        <div class="card-body"><canvas id="chartComplex" height="280"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header zoo-card-header"><i class="bi bi-graph-up me-2"></i>Поступления по годам</div>
+        <div class="card-body"><canvas id="chartAdmissions" height="280"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm h-100">
+        <div class="card-header zoo-card-header"><i class="bi bi-basket me-2"></i>Корм (кг/сутки) по комплексам</div>
+        <div class="card-body"><canvas id="chartFeed" height="280"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weight & Age stats -->
+  <div class="row g-4 mb-4">
+    {% if weight_stats %}
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header"><i class="bi bi-speedometer2 me-2"></i>Статистика веса (кг)</div>
+        <div class="card-body">
+          <div class="row g-2 text-center">
+            <div class="col-3"><div class="fw-bold text-warning">{{ weight_stats.avg }}</div><div class="small text-muted">Среднее</div></div>
+            <div class="col-3"><div class="fw-bold text-primary">{{ weight_stats.median }}</div><div class="small text-muted">Медиана</div></div>
+            <div class="col-3"><div class="fw-bold text-success">{{ weight_stats.min }}</div><div class="small text-muted">Мин</div></div>
+            <div class="col-3"><div class="fw-bold text-danger">{{ weight_stats.max }}</div><div class="small text-muted">Макс</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% if age_stats %}
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm">
+        <div class="card-header zoo-card-header"><i class="bi bi-calendar-heart me-2"></i>Статистика возраста (лет)</div>
+        <div class="card-body">
+          <div class="row g-2 text-center">
+            <div class="col-3"><div class="fw-bold text-warning">{{ age_stats.avg }}</div><div class="small text-muted">Среднее</div></div>
+            <div class="col-3"><div class="fw-bold text-primary">{{ age_stats.median }}</div><div class="small text-muted">Медиана</div></div>
+            <div class="col-3"><div class="fw-bold text-success">{{ age_stats.min }}</div><div class="small text-muted">Мин</div></div>
+            <div class="col-3"><div class="fw-bold text-danger">{{ age_stats.max }}</div><div class="small text-muted">Макс</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Alphabetical list -->
+  <div class="zoo-card card shadow-sm mb-4">
+    <div class="card-header zoo-card-header"><i class="bi bi-sort-alpha-down me-2"></i>Список животных (А→Я)</div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th><th>Имя</th><th>Вид</th><th>Семейство</th>
+              <th>Помещение</th><th>Поступил</th><th>Рацион (кг/сут)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in animals_alpha %}
+            <tr>
+              <td class="text-muted">{{ forloop.counter }}</td>
+              <td><a href="{% url 'animal_detail' a.pk %}">{{ a.name }}</a></td>
+              <td>{{ a.species.name }}</td>
+              <td>{{ a.species.family.name }}</td>
+              <td>{{ a.premises.name }}</td>
+              <td>{{ a.admission_date|date:"d/m/Y" }}</td>
+              <td>{{ a.species.daily_feed_amount }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const COLORS = ['#f9a825','#1565c0','#2e7d32','#c62828','#6a1b9a','#00838f','#e65100','#37474f'];
+
+function makeChart(id, type, labels, data, label) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: type,
+    data: {
+      labels: labels,
+      datasets: [{
+        label: label,
+        data: data,
+        backgroundColor: COLORS,
+        borderColor: type === 'line' ? COLORS[0] : COLORS,
+        borderWidth: type === 'line' ? 2 : 1,
+        fill: type === 'line',
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: type === 'pie' || type === 'doughnut' ? 'right' : 'top' } }
+    }
+  });
+}
+
+const family = {{ chart_family_json|safe }};
+const complex = {{ chart_complex_json|safe }};
+const admissions = {{ chart_admissions_json|safe }};
+const feed = {{ chart_feed_json|safe }};
+
+makeChart('chartFamily', 'doughnut', family.labels, family.data, 'Животных');
+makeChart('chartComplex', 'bar', complex.labels, complex.data, 'Животных');
+makeChart('chartAdmissions', 'line', admissions.labels, admissions.data, 'Поступлений');
+makeChart('chartFeed', 'bar', feed.labels, feed.data, 'кг/сутки');
+</script>
+{% endblock %}

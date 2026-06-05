@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:860px">
+  <h2 class="fw-bold mb-4">{{ title }}</h2>
+  <div class="zoo-card card shadow-sm">
+    <div class="card-body p-4">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for err in field.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="d-flex gap-2 mt-4">
+          <button type="submit" class="btn btn-primary px-5">💾 Сохранить</button>
+          {% if animal %}<a href="{% url 'animal_detail' animal.pk %}" class="btn btn-outline-secondary">Отмена</a>
+          {% else %}<a href="{% url 'animal_list' %}" class="btn btn-outline-secondary">Отмена</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

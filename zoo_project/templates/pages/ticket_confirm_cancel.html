@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Отмена билета #{{ ticket.pk }} — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="zoo-card card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white"><i class="bi bi-exclamation-triangle me-2"></i>Отмена билета</div>
+        <div class="card-body">
+          <p>Вы уверены, что хотите отменить билет <b>#{{ ticket.pk }}</b>?</p>
+          <ul class="text-muted small">
+            <li>Тип: {{ ticket.ticket_type.name }}</li>
+            <li>Дата посещения: {{ ticket.visit_date|date:"d/m/Y" }}</li>
+            <li>Сумма: {{ ticket.total_price }} BYN</li>
+          </ul>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Да, отменить</button>
+            <a href="{% url 'my_tickets' %}" class="btn btn-outline-secondary">Назад</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

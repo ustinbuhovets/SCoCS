@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Отзывы — Зоопарк{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-2"><i class="bi bi-star-fill me-2 text-warning"></i>Отзывы посетителей</h2>
+  {% if avg_rating %}
+  <div class="mb-4">
+    <span class="fs-4 fw-bold text-warning">{{ avg_rating }}</span>
+    <span class="text-muted"> / 5 — средняя оценка</span>
+  </div>
+  {% endif %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% for review in reviews %}
+      <div class="zoo-card card shadow-sm mb-3">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="fw-bold mb-0">{{ review.name }}</h6>
+            <div>
+              <span class="text-warning">{% for _ in review.stars_range %}★{% endfor %}{% for _ in review.empty_stars_range %}☆{% endfor %}</span>
+              <small class="text-muted ms-2">{{ review.date|date:"d/m/Y" }}</small>
+            </div>
+          </div>
+          <p class="mb-0">{{ review.text }}</p>
+        </div>
+      </div>
+      {% empty %}
+      <div class="alert alert-info">Отзывов пока нет. Станьте первым!</div>
+      {% endfor %}
+    </div>
+    <div class="col-lg-4">
+      {% if user.is_authenticated and form %}
+      <div class="zoo-card card shadow-sm sticky-top" style="top:80px">
+        <div class="card-header zoo-card-header"><i class="bi bi-pencil me-2"></i>Оставить отзыв</div>
+        <div class="card-body p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">{{ field.label }}</label>
+              {{ field }}
+              {% for err in field.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-warning w-100 fw-bold">
+              <i class="bi bi-send me-2"></i>Отправить отзыв
+            </button>
+          </form>
+        </div>
+      </div>
+      {% elif not user.is_authenticated %}
+      <div class="zoo-card card shadow-sm">
+        <div class="card-body text-center p-4">
+          <p class="text-muted mb-3">Чтобы оставить отзыв, войдите в систему.</p>
+          <a href="{% url 'login' %}?next={% url 'reviews' %}" class="btn btn-primary w-100">Войти</a>
+          <a href="{% url 'register' %}" class="btn btn-outline-secondary w-100 mt-2">Регистрация</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
